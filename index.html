@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Drummer Playlist</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{padding:50px 14px 0 14px;max-width:1100px;margin:0 auto;background:#1a1a1a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}header{flex-shrink:0;background:#1a1a1a;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px}
+h1{font-size:24px;line-height:1.1;display:flex;gap:8px;align-items:center}
+h1 span{font-size:24px}
+.sub{color:#8a8a8a;font-size:12px;margin-left:38px;margin-top:2px}
+.addBtn{width:48px;height:48px;border-radius:50%;background:#2b2b2b;border:none;color:#ff6a00;font-size:28px;cursor:pointer;flex-shrink:0;margin-right:14px;}
+.list{flex:1;overflow-y:auto;padding-top:4px;padding-bottom:10px;display:block;-webkit-overflow-scrolling:touch}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #333;cursor:grab;width:100%}
+.row .title{font-size:18px;font-weight:600;line-height:1.1}
+.row .artist{color:#9a9a9a;font-size:13px;margin-top:2px}
+.row .right{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.bpm-num{font-size:20px;font-weight:600;text-align:center;line-height:1;cursor:pointer;padding:6px 8px;border-radius:10px}
+.bpm-label{font-size:10px;letter-spacing:1px;color:#aaa;text-align:center}
+.dots{font-size:22px;color:#fff;padding:0 8px;cursor:pointer}
+.clearBtn{flex-shrink:0;margin:10px 0 14px;padding:13px;border:1px solid #888;border-radius:14px;background:#1a1a1a;color:#ff6a00;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+.songsModal{position:fixed;inset:0;background:#1e1e1e;z-index:200;display:none;flex-direction:column}
+.songsModal.open{display:flex}
+.songsHead{display:flex;justify-content:space-between;align-items:center;padding:16px}
+.songsHead b{font-size:24px}
+.songsClose{background:#333;border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.songsSearch{margin:0 16px;padding:13px 16px;border-radius:999px;border:none;background:#333;color:#fff;font-size:16px;width:calc(100% - 32px);outline:none}
+.songsCount{padding:14px 16px;color:#aaa;font-size:15px}
+.songsList{flex:1;overflow-y:auto;padding:0 16px}
+.songsRow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #333;cursor:pointer}
+.songsRow .chk{width:26px;height:26px;border:2px solid #888;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.songsRow .chk.on{background:#ff7a00;border-color:#ff7a00}
+.songsRow .st{flex:1}
+.songsRow .st .t{font-size:19px;font-weight:600}
+.songsRow .st .a{color:#aaa;font-size:14px}
+.songsRow .sb{font-size:20px;font-weight:600;text-align:right;line-height:1}
+.songsRow .sb small{display:block;font-size:10px;color:#aaa;letter-spacing:1px;font-weight:400}
+.songsFoot{padding:14px 16px 16px;background:#1e1e1e}
+.addCustomBtn{width:100%;padding:14px;border:1px dashed #888;border-radius:12px;background:transparent;color:#fff;font-size:16px;cursor:pointer;margin-bottom:12px}
+.doneBtn{width:100%;padding:15px;border:none;border-radius:12px;background:#fff;color:#000;font-size:18px;font-weight:700;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:99}
+.modal.open{display:flex}
+.sheet{background:#222;width:100%;max-width:480px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 18px 20px;text-align:center}
+.sheet .top{display:flex;justify-content:space-between;align-items:center}
+.sheet .top b{font-size:18px;text-align:left}
+.closeSheet{background:#333;border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.bpmRow{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0}
+.metroBtn{width:48px;height:48px;border-radius:50%;border:1px solid #555;background:#2b2b2b;color:#fff;font-size:28px;cursor:pointer}
+.bigBpm{font-size:56px;font-weight:800;line-height:1}
+.sigLabel{color:#ff7a00;font-size:13px;margin-bottom:10px}
+.sigRow{display:flex;gap:8px;justify-content:center}
+.metroSig{padding:10px 16px;border-radius:999px;border:1px solid #555;background:#2b2b2b;color:#fff;font-size:15px;cursor:pointer}
+.metroSig.on{background:#ff7a00;border-color:#ff7a00}
+.metroAccent{width:100%;margin-top:10px;padding:12px;border-radius:999px;border:1px solid #555;background:#2b2b2b;color:#fff;font-size:15px;cursor:pointer}
+.metroAccent.on{background:#ff7a00;border-color:#ff7a00}
+.navRow{display:flex;gap:8px;margin-top:12px}
+.metroNav{flex:1;padding:14px;border-radius:12px;border:1px solid #555;background:#2b2b2b;color:#fff;font-size:15px;cursor:pointer}
+.metroPlayBig{width:100%;padding:18px;border-radius:14px;border:0;background:#ff7a00;color:#fff;font-size:22px;font-weight:800;cursor:pointer;margin-top:12px}
+.hint{font-size:12px;color:#b0b0b0;margin-top:10px}
+@media (min-width:768px){
+  .modal{align-items:center !important;}
+  .sheet{max-width:560px !important;border-radius:20px !important;padding:28px !important;}
+}
+</style>
+</head>
+<body>
+<header>
+<div><h1><span>🥁</span>Drummer Playlist</h1><div class="sub">Drummer Pro Playlist by Drumwell</div></div>
+<button class="addBtn" onclick="openSongs()">+</button>
+</header>
+<div class="list" id="list"></div>
+<button class="clearBtn" onclick="clearList()">Clear List</button>
+<div id="dotMenu" style="display:none;position:fixed;inset:0;z-index:300;background:transparent" onclick="closeDotMenu()">
+<div id="dotMenuBox" style="position:absolute;right:14px;width:180px;background:#fff;border-radius:12px;padding:6px 0;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+<button onclick="editSongFromMenu()" style="width:100%;padding:11px 14px;text-align:left;background:transparent;border:none;color:#111;font-size:16px;cursor:pointer">✏️ Edit</button>
+<button onclick="moveSongFromMenu(-1)" style="width:100%;padding:11px 14px;text-align:left;background:transparent;border:none;color:#111;font-size:16px;cursor:pointer">⬆️ Move Up</button>
+<button onclick="moveSongFromMenu(1)" style="width:100%;padding:11px 14px;text-align:left;background:transparent;border:none;color:#111;font-size:16px;cursor:pointer">⬇️ Move Down</button>
+<button onclick="deleteSongFromMenu()" style="width:100%;padding:11px 14px;text-align:left;background:transparent;border:none;color:#ff3b30;font-size:16px;cursor:pointer">🗑️ Remove</button>
+</div>
+</div>
+<div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;align-items:center;justify-content:center" onclick="if(event.target===this) closeEditSong()">
+<div style="background:#222;width:100%;max-width:480px;border-radius:20px;padding:18px 18px 26px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">✏️ Edit Song</b><button onclick="closeEditSong()" style="background:#333;border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer">✕</button></div>
+<div style="margin-top:16px;color:#aaa;font-size:13px">TITLE</div>
+<input id="editTitle" style="width:100%;padding:14px;border-radius:12px;border:none;background:#333;color:#fff;font-size:17px;margin-top:6px;outline:none">
+<div style="margin-top:14px;color:#aaa;font-size:13px">ARTIST</div>
+<input id="editArtist" style="width:100%;padding:14px;border-radius:12px;border:none;background:#333;color:#fff;font-size:17px;margin-top:6px;outline:none">
+<div style="margin-top:14px;color:#aaa;font-size:13px">BPM</div>
+<input id="editBpm" type="number" style="width:100%;padding:14px;border-radius:12px;border:none;background:#333;color:#fff;font-size:22px;font-weight:700;text-align:center;outline:none;margin-top:6px">
+<button onclick="saveEditSong()" style="width:100%;padding:16px;border:none;border-radius:14px;background:#ff7a00;color:#fff;font-size:18px;font-weight:700;margin-top:18px;cursor:pointer">Save Changes ✓</button>
+<button onclick="closeEditSong()" style="width:100%;padding:14px;background:transparent;border:1px solid #666;color:#fff;font-size:16px;border-radius:12px;margin-top:10px;cursor:pointer">Cancel</button>
+</div>
+</div>
+<div class="songsModal" id="songsModal">
+<div class="songsHead"><b>🎵 Songs</b><button class="songsClose" onclick="closeSongs()">✕</button></div>
+<input class="songsSearch" id="songsSearch" placeholder="🔍 Search song or artist..." oninput="renderLibrary()">
+<div class="songsCount" id="songsCount"></div>
+<div class="songsList" id="songsList"></div>
+<div class="songsFoot">
+<button class="addCustomBtn" onclick="addCustomSong()">+ Add Custom Song...</button>
+<button class="doneBtn" onclick="closeSongs()">Done ✓</button>
+</div>
+</div>
+<div class="modal" id="metroModal" onclick="if(event.target===this) closeMetronome()">
+<div class="sheet">
+<div class="top"><b id="metroTitle">Song</b><button class="closeSheet" onclick="closeMetronome()">✕</button></div>
+<div id="metroDots" style="display:flex;gap:10px;justify-content:center;margin:14px 0 4px"></div>
+<div class="bpmRow">
+<button class="metroBtn" onclick="metroChangeBpm(-1)">−</button>
+<div><div class="bigBpm" id="metroBpm">96</div><div style="color:#b0b0b0;letter-spacing:2px;font-size:11px">BPM</div></div>
+<button class="metroBtn" onclick="metroChangeBpm(1)">+</button>
+</div>
+<div class="sigLabel" id="metroSigLabel">4/4 • Beat 1 of 4</div>
+<div class="sigRow">
+<button class="metroSig on" onclick="metroSetSig(4,4)">4/4</button>
+<button class="metroSig" onclick="metroSetSig(3,4)">3/4</button>
+<button class="metroSig" onclick="metroSetSig(6,8)">6/8</button>
+<button id="metroAccentBtn" class="metroSig" onclick="metroToggleAccent()">Accent ON</button>
+</div>
+<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="font-size:18px">🔊</span><input type="range" min="0" max="100" value="100" oninput="metroVolume=this.value/100" style="flex:1;accent-color:#ff7a00"><span style="font-size:13px;color:#aaa">Volume</span></div>
+<button id="metroPlayBtn" class="metroPlayBig" onclick="metroTogglePlay()">▶️ Play</button>
+<div style="text-align:center;margin-top:5px">
+<div style="font-size:9px;color:#aaa">NEXT SONG</div>
+<div id="nextSongName" style="font-size:16px;font-weight:700;color:#fff">—</div></div>
+  <div class="navRow">
+<button class="metroNav" onclick="metroPrev()">⬅️ Prev</button>
+<button class="metroNav" onclick="metroNext()">Next ➡️</button>
+</div>
+<div class="hint">DrumwellApp Metronome</div>
+</div>
+</div>
+<script>
+let library=[
+{title:"Shape Of You",artist:"Ed Sheeran",bpm:96},
+{title:"Kabet Rap",artist:"Salbakuta",bpm:81},
+{title:"Kahit Ayaw Mo Na",artist:"This Band",bpm:123},
+{title:"Kahit Kailan",artist:"South Border",bpm:116},
+{title:"Rolling Rock",artist:"Rolling Rock",bpm:70},
+{title:"Rock",artist:"Rock",bpm:140},
+{title:"Neo Soul",artist:"Neo Soul",bpm:80},
+{title:"Funk Groove",artist:"Funk Groove",bpm:80},
+{title:"Groove",artist:"Groove",bpm:100},
+{title:"Soul",artist:"Soul",bpm:95},
+{title:"Pasensya Ka Na God Bless",artist:"Calle Onse",bpm:110},
+{title:"Tao",artist:"Sampaguita",bpm:120},
+{title:"Huwag Ka Nang Umiyak",artist:"Sugarfree",bpm:90},
+{title:"Burnout",artist:"Sugarfree",bpm:105},
+{title:"Alapaap",artist:"Eraserheads",bpm:130},
+{title:"With A Smile",artist:"Eraserheads",bpm:98},
+{title:"Ligaya",artist:"Eraserheads",bpm:125}
+];
+let songs=[
+{title:"Shape Of You",artist:"Ed Sheeran",bpm:96},
+{title:"Kabet Rap",artist:"Salbakuta",bpm:81},
+{title:"Kahit Ayaw Mo Na",artist:"This Band",bpm:123},
+{title:"Kahit Kailan",artist:"South Border",bpm:116},
+{title:"Rolling Rock",artist:"Rolling Rock",bpm:70},
+{title:"Rock",artist:"Rock",bpm:140},
+{title:"Neo Soul",artist:"Neo Soul",bpm:80}
+];
+function render(){
+const el=document.getElementById('list');
+el.innerHTML=songs.map((s,i)=>{
+return '<div class="row"><div><div class="title">'+s.title+'</div><div class="artist">'+s.artist+'</div></div><div class="right"><div onclick="event.stopPropagation();openMetronome('+i+')"><div class="bpm-num">'+s.bpm+'</div><div class="bpm-label">BPM</div></div><div class="dots" onclick="event.stopPropagation();openDotMenu(event,'+i+')">⋮</div></div></div>';
+}).join('');
+const sc=document.getElementById('songsCount'); if(sc) sc.innerText=library.length+' Songs • '+songs.length+' Selected in Setlist';
+}
+function clearList(){ document.getElementById('clearModal').style.display='flex'; }
+function doClearList(){ songs=[]; document.getElementById('clearModal').style.display='none'; render(); }
+function closeClear(){ document.getElementById('clearModal').style.display='none'; }
+let dotMenuIndex=-1;
+function openDotMenu(e,i){ dotMenuIndex=parseInt(i); const m=document.getElementById('dotMenu'); const box=document.getElementById('dotMenuBox'); m.style.display='block'; const y=(e&&e.clientY?e.clientY:120); box.style.top=Math.min(y+6, window.innerHeight-220)+'px'; }
+function closeDotMenu(){ document.getElementById('dotMenu').style.display='none'; }
+function editSongFromMenu(){ const s=songs[dotMenuIndex]; closeDotMenu(); document.getElementById('editTitle').value=s.title; document.getElementById('editArtist').value=s.artist; document.getElementById('editBpm').value=s.bpm; document.getElementById('editModal').style.display='flex'; }
+function closeEditSong(){ document.getElementById('editModal').style.display='none'; }
+function saveEditSong(){ const t=document.getElementById('editTitle').value.trim(); const a=document.getElementById('editArtist').value.trim(); const b=parseInt(document.getElementById('editBpm').value); if(!t) return; if(isNaN(b)) return; songs[dotMenuIndex]={title:t,artist:a||t,bpm:b}; closeEditSong(); render(); }
+function deleteSongFromMenu(){ if(confirm("Delete "+songs[dotMenuIndex].title+"?")){ songs.splice(dotMenuIndex,1); render(); } closeDotMenu(); }
+function moveSongFromMenu(dir){ const to=dotMenuIndex+dir; if(to<0||to>=songs.length) return; const m=songs.splice(dotMenuIndex,1)[0]; songs.splice(to,0,m); dotMenuIndex=to; closeDotMenu(); render(); }
+function openSongs(){ document.getElementById('songsModal').classList.add('open'); renderLibrary(); }
+function closeSongs(){ document.getElementById('songsModal').classList.remove('open'); render(); }
+function isSelected(libSong){ return songs.some(s=>s.title===libSong.title && s.artist===libSong.artist); }
+function renderLibrary(){
+const q=(document.getElementById('songsSearch').value||'').toLowerCase();
+const filtered=library.filter(s=> (s.title+' '+s.artist).toLowerCase().includes(q));
+document.getElementById('songsCount').innerText=library.length+' Songs • '+songs.length+' Selected in Setlist';
+document.getElementById('songsList').innerHTML=filtered.map((s)=>{
+const libIdx=library.indexOf(s);
+const on=isSelected(s);
+return '<div class="songsRow" onclick="toggleLibrary('+libIdx+')"><div class="chk '+(on?'on':'')+'">'+(on?'✓':'')+'</div><div class="st"><div class="t">'+s.title+'</div><div class="a">'+s.artist+'</div></div><div class="sb">'+s.bpm+'<small>BPM</small></div></div>';
+}).join('');
+}
+function toggleLibrary(libIdx){
+const s=library[libIdx];
+const pos=songs.findIndex(x=>x.title===s.title && x.artist===s.artist);
+if(pos>=0) songs.splice(pos,1); else songs.push({...s});
+renderLibrary();
+}
+  
+function addCustomSong(){ document.getElementById('customTitle').value=''; document.getElementById('customArtist').value=''; document.getElementById('customBpm').value='100'; document.getElementById('customModal').style.display='flex'; }
+function closeCustom(){ document.getElementById('customModal').style.display='none'; }
+function saveCustomSong(){ const t=document.getElementById('customTitle').value.trim(); if(!t) return; const a=document.getElementById('customArtist').value.trim()||t; const b=parseInt(document.getElementById('customBpm').value)||100; const ns={title:t,artist:a,bpm:b}; library.unshift(ns); songs.push(ns); closeCustom(); renderLibrary(); }
+let metroIndex=-1, metroBpm=96, metroBeats=4, metroSigText='4/4', metroAccent=true, metroPlaying=false, metroTimer=null, metroBeat=0, metroCtx=null;
+function openMetronome(i){ metroIndex=i; metroBpm=songs[i].bpm||96; metroBeat=0; metroStop(); document.getElementById('metroModal').classList.add('open'); metroUpdateUI(); metroStart(); }
+function closeMetronome(){ metroStop(); document.getElementById('metroModal').classList.remove('open'); }
+function metroUpdateUI(){ const s=songs[metroIndex]||{}; document.getElementById('metroTitle').innerText=s.title||'Song'; document.getElementById('metroBpm').innerText=metroBpm; document.getElementById('metroSigLabel').innerText=metroSigText+' • Beat '+(metroBeat+1)+' of '+metroBeats; document.querySelectorAll('.metroSig').forEach(b=>{ b.classList.toggle('on', b.innerText===metroSigText); }); const ab=document.getElementById('metroAccentBtn'); ab.innerText='Accent 1: '+(metroAccent?'ON':'OFF'); ab.classList.toggle('on', metroAccent); document.getElementById('metroPlayBtn').innerText=metroPlaying?'⏸️ Stop':'▶️ Play'; const dots=document.getElementById('metroDots'); if(dots){ dots.innerHTML=''; for(let k=0;k<metroBeats;k++){ const d=document.createElement('div'); const isAccentBeat=(k===0 || (metroSigText==='6/8' && k===3)); d.style.cssText='width:26px;height:26px;border-radius:50%;background:'+(k===metroBeat ? (isAccentBeat ? '#ff7a00' : '#fff') : '#333')+';border:1px solid '+(isAccentBeat ? '#ff7a00' : '#555'); dots.appendChild(d); } } document.getElementById('nextSongName').textContent = songs[metroIndex+1] ? songs[metroIndex+1].title+' - '+songs[metroIndex+1].artist : ' <  End  >'; }function metroChangeBpm(d){ metroBpm=Math.max(30,Math.min(250,metroBpm+d)); if(metroPlaying){ clearInterval(metroTimer); metroTimer=setInterval(metroTick,60000/metroBpm); } metroUpdateUI(); }
+function metroSetSig(beats,denom){ metroBeats=beats; metroSigText=beats+'/'+denom; metroBeat=0; if(metroPlaying){ metroStop(); metroStart(); } metroUpdateUI(); }
+function metroToggleAccent(){ metroAccent=!metroAccent; metroUpdateUI(); }
+function metroPrev(){ if(metroIndex>0){ metroIndex--; metroBpm=songs[metroIndex].bpm||96; metroBeat=0; if(metroPlaying){ metroStop(); metroStart(); } metroUpdateUI(); } }
+function metroNext(){ if(metroIndex<songs.length-1){ metroIndex++; metroBpm=songs[metroIndex].bpm||96; metroBeat=0; if(metroPlaying){ metroStop(); metroStart(); } metroUpdateUI(); } }
+let metroVolume=1.0;
+function metroClick(accent){ try{
+if(!metroCtx) metroCtx=new (window.AudioContext||window.webkitAudioContext)();
+const t=metroCtx.currentTime;
+const len=metroCtx.sampleRate*0.03;
+const buf=metroCtx.createBuffer(1,len,metroCtx.sampleRate);
+const d=buf.getChannelData(0);
+for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2); }
+const src=metroCtx.createBufferSource(); src.buffer=buf;
+const f=metroCtx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=accent?3500:2800; f.Q.value=1.2;
+const g=metroCtx.createGain(); g.gain.setValueAtTime(accent?metroVolume:metroVolume*0.9,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.03);
+src.connect(f); f.connect(g); g.connect(metroCtx.destination); src.start(t);
+const o=metroCtx.createOscillator(), g2=metroCtx.createGain();
+o.type='sine'; o.frequency.value=accent?3300:2200;
+g2.gain.setValueAtTime(accent?2.7 :0.9,t); g2.gain.exponentialRampToValueAtTime(0.001,t+0.04);
+o.connect(g2); g2.connect(metroCtx.destination); o.start(t); o.stop(t+0.04);
+}catch(e){} }
+function metroTick(){ const isAccent=metroAccent && (metroBeat===0 || (metroSigText==='6/8' && metroBeat===3)); metroClick(isAccent); metroUpdateUI(); metroBeat=(metroBeat+1)%metroBeats; if(metroPlaying){ clearTimeout(metroTimer); metroTimer=setTimeout(metroTick,60000/metroBpm); } }function metroStart(){ metroPlaying=true; metroBeat=0; metroTick(); metroTimer=setInterval(metroTick,60000/metroBpm); metroUpdateUI(); }
+function metroStop(){ metroPlaying=false; if(metroTimer){ clearTimeout(metroTimer); metroTimer=null; } metroUpdateUI(); }function metroTogglePlay(){ if(metroPlaying) metroStop(); else metroStart(); }
+render();
+function metroTick(){ const isAccent=metroAccent && (metroBeat===0 || (metroSigText==='6/8' && metroBeat===3)); metroClick(isAccent); metroLastTick=Date.now(); metroUpdateUI(); metroBeat=(metroBeat+1)%metroBeats; if(metroPlaying){ clearTimeout(metroTimer); metroTimer=setTimeout(metroTick,60000/metroBpm); } }
+function metroChangeBpm(d){ const oldBpm=metroBpm; metroBpm=Math.max(30,Math.min(250,metroBpm+d)); if(metroPlaying && metroLastTick){ const elapsed=Date.now()-metroLastTick; const oldInt=60000/oldBpm; const newInt=60000/metroBpm; let remaining=Math.max(20,(oldInt-elapsed)*newInt/oldInt); clearTimeout(metroTimer); metroTimer=setTimeout(metroTick,remaining); } metroUpdateUI(); }
+  function metroStart(){ metroPlaying=true; metroBeat=0; metroTick(); metroUpdateUI(); }
+function metroStop(){ metroPlaying=false; if(metroTimer){ clearTimeout(metroTimer); metroTimer=null; } metroUpdateUI(); }
+</script>
+<div id="clearModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center" onclick="if(event.target===this) closeClear()">
+<div style="background:#222;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 18px 26px;text-align:center">
+<div style="font-size:44px">🗑️</div>
+<b style="font-size:20px">Clear List?</b>
+<div style="color:#aaa;font-size:15px;margin-top:8px"><br></div>
+<button onclick="doClearList()" style="width:100%;padding:16px;border:none;border-radius:14px;background:#ff3b30;color:#fff;font-size:18px;font-weight:700;margin-top:18px;cursor:pointer">Yes, Clear All</button>
+<button onclick="closeClear()" style="width:100%;padding:14px;background:transparent;border:1px solid #666;color:#fff;font-size:16px;border-radius:12px;margin-top:10px;cursor:pointer">Cancel</button>
+</div>
+</div>
+<div id="customModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center" onclick="if(event.target===this) closeCustom()">
+<div style="background:#222;width:100%;max-width:400px;border-radius:20px;padding:18px 18px 26px;margin:0 16px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">➕ Add Custom Song</b><button onclick="closeCustom()" style="background:#333;border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer">✕</button></div>
+<div style="margin-top:16px;color:#aaa;font-size:13px">TITLE</div>
+<input id="customTitle" placeholder="Song title" style="width:100%;padding:14px;border-radius:12px;border:none;background:#333;color:#fff;font-size:17px;margin-top:6px;outline:none">
+<div style="margin-top:14px;color:#aaa;font-size:13px">ARTIST</div>
+<input id="customArtist" placeholder="Artist" style="width:100%;padding:14px;border-radius:12px;border:none;background:#333;color:#fff;font-size:17px;margin-top:6px;outline:none">
+<div style="margin-top:14px;color:#aaa;font-size:13px">BPM</div>
+<input id="customBpm" type="number" value="100" style="width:100%;padding:14px;border-radius:12px;border:none;background:#333;color:#fff;font-size:22px;font-weight:700;text-align:center;outline:none;margin-top:6px">
+<button onclick="saveCustomSong()" style="width:100%;padding:16px;border:none;border-radius:14px;background:#ff7a00;color:#fff;font-size:18px;font-weight:700;margin-top:18px;cursor:pointer">Add Song ✓</button>
+<button onclick="closeCustom()" style="width:100%;padding:14px;background:transparent;border:1px solid #666;color:#fff;font-size:16px;border-radius:12px;margin-top:10px;cursor:pointer">Cancel</button>
+</div>
+</div>
+</body>
+</html>
