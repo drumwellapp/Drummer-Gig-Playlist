@@ -66,11 +66,52 @@ h1 span{font-size:24px}
   .modal{align-items:center !important;}
   .sheet{max-width:560px !important;border-radius:20px !important;padding:28px !important;}
 }
+/* WALANG HIGHLIGHT - WALANG BLUE SELECT */
+*{
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none!important;
+}
+.row, .row *{
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+.row::selection, .row *::selection{
+  background:transparent!important;
+  color:inherit!important;
+}
+/* COMPRESS ROWS - SPACE LANG, HINDI FONT */
+#list, .list{
+  gap:4px!important;
+}
+.row{
+  padding:6px 10px!important;
+  margin:2px 0!important;
+  min-height:44px!important;
+}
+.row .title, .row .artist{
+  line-height:1.15!important;
+  margin:0!important;
+}
+/* ANGAT BPM LABEL NG KONTI */
+.bpm-label, .bpmLabel, .row small{
+  display:block!important;
+  transform:translateY(-4px)!important;
+  margin-bottom:4px!important;
+  line-height:1!important;
+}
+/* BPM LABEL - ORANGE */
+.bpm-label, .bpmLabel, .row small{
+  color:#ff7a00!important;
+  font-weight:700!important;
+}  
+.drummer-orange{
+  color:#ff7a00!important;
+}
 </style>
 </head>
 <body>
 <header>
-<div><h1><span>🥁</span>Drummer Playlist</h1><div class="sub">Drummer Pro Playlist by Drumwell</div></div>
+<div><h1><span>🥁<span class="drummer-orange"> Drummer</span> Playlist</h1><div class="sub">Drummer Pro Playlist by Drumwell</div></div>
 <button class="addBtn" onclick="openSongs()">+</button>
 </header>
 <div class="list" id="list"></div>
@@ -3576,7 +3617,16 @@ document.addEventListener('pointermove', e=>{
   }
   if(dragEl) dragEl.style.top=(e.clientY-dragOffsetY)+'px';
   const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.row');
-  if(el && el!==dragEl){ document.querySelectorAll('.row').forEach(r=>r.classList.remove('drag-over')); el.classList.add('drag-over'); }
+if(el && el!==dragEl && el!==placeholder){
+  document.querySelectorAll('.row').forEach(r=>r.classList.remove('drag-over'));
+  el.classList.add('drag-over');
+  const r=el.getBoundingClientRect();
+  if(e.clientY < r.top + r.height/2){
+    el.parentNode.insertBefore(placeholder,el);
+  } else {
+    el.parentNode.insertBefore(placeholder,el.nextSibling);
+  }
+}
 }, {passive:true});
 document.addEventListener('pointerup', ()=>{
   clearTimeout(dTimer);
